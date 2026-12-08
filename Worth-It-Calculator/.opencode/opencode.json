@@ -1,0 +1,17 @@
+{
+  "permission": {
+    "read": "allow",
+    "edit": "allow",
+    "bash": {
+      "*": "ask",
+      "npx serve*": "allow",
+      "npm run dev": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git commit*": "allow",
+      "rm -rf*": "deny",
+      "del /f /q*": "deny"
+    }
+  },
+  "mcp": {}
+}

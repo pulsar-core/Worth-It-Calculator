@@ -1,0 +1,311 @@
+/* ==========================================================================
+   Worth-It Calculator — dark theme, mobile-first, CSS grid keypad.
+   Every color lives here in :root.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg: #070a0f;
+  --bg-glow: #16233a;
+  --surface: #101720;
+  --display-bg: #080d13;
+  --surface-key: #18222e;
+  --surface-key-hover: #22303f;
+  --surface-key-active: #121b25;
+  --operator: #22303f;
+  --operator-hover: #2c3d50;
+  --accent: #ff9f45;
+  --accent-hover: #ffb569;
+
+  /* Text */
+  --text: #eef4fb;
+  --text-muted: #7f8fa3;
+  --text-on-accent: #1b1206;
+
+  /* Lines & states */
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --focus: #6fb6ff;
+  --danger: #ff6b6b;
+
+  /* Effects */
+  --shadow: rgba(0, 0, 0, 0.55);
+  --shadow-inset: rgba(255, 255, 255, 0.06);
+
+  /* Metrics */
+  --radius: 14px;
+  --radius-lg: 22px;
+  --gap: clamp(0.5rem, 2vw, 0.7rem);
+  --pad: clamp(0.9rem, 4vw, 1.35rem);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--pad);
+  background:
+    radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg) 65%),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Calculator shell
+   -------------------------------------------------------------------------- */
+
+.calculator {
+  width: min(100%, 24rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.7rem, 3vw, 1rem);
+  padding: var(--pad);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 30px 60px -25px var(--shadow),
+    inset 0 1px 0 var(--shadow-inset);
+}
+
+/* --------------------------------------------------------------------------
+   Display
+   -------------------------------------------------------------------------- */
+
+.display {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-height: clamp(5.5rem, 18vw, 7rem);
+  padding: 0.9rem 1rem;
+  background: var(--display-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 8px var(--shadow);
+}
+
+.display__expression {
+  min-height: 1.25em;
+  font-size: clamp(0.85rem, 3vw, 1rem);
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.display__value {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(2.3rem, 11vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  transition: color 0.15s ease;
+}
+
+.display__value::-webkit-scrollbar {
+  display: none;
+}
+
+.display__value--long {
+  font-size: clamp(1.5rem, 7vw, 2rem);
+}
+
+.display--error .display__value {
+  color: var(--danger);
+}
+
+/* --------------------------------------------------------------------------
+   Keypad — 4 columns x 5 rows grid
+   -------------------------------------------------------------------------- */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  aspect-ratio: 4 / 5;
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface-key);
+  color: var(--text);
+  font: 600 clamp(1.15rem, 4.6vw, 1.5rem) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.08s ease,
+    box-shadow 0.15s ease;
+}
+
+.key:hover {
+  border-color: var(--border-strong);
+}
+
+.key:active,
+.key.is-pressed {
+  transform: scale(0.96);
+  background-color: var(--surface-key-active);
+  box-shadow: inset 0 2px 6px var(--shadow);
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Function keys (AC / backspace) */
+.key--fn {
+  color: var(--danger);
+  font-size: clamp(1rem, 4vw, 1.2rem);
+}
+
+/* Operator keys */
+.key--op {
+  background-color: var(--operator);
+  color: var(--text);
+  font-size: clamp(1.35rem, 5.2vw, 1.7rem);
+}
+
+.key--op:active,
+.key--op.is-pressed {
+  background-color: var(--operator-hover);
+}
+
+/* Equals */
+.key--equals {
+  grid-row: span 2;
+  background-color: var(--accent);
+  border-color: var(--accent-hover);
+  color: var(--text-on-accent);
+  font-size: clamp(1.5rem, 6vw, 1.9rem);
+}
+
+.key--equals:active,
+.key--equals.is-pressed {
+  background-color: var(--accent-hover);
+}
+
+/* Zero spans two columns */
+.key--zero {
+  grid-column: span 2;
+}
+
+/* --------------------------------------------------------------------------
+   Hint
+   -------------------------------------------------------------------------- */
+
+.hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.hint kbd {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: var(--surface-key);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95em;
+}
+
+/* --------------------------------------------------------------------------
+   Hover-capable devices only
+   -------------------------------------------------------------------------- */
+
+@media (hover: hover) {
+  .key:hover {
+    background-color: var(--surface-key-hover);
+  }
+
+  .key--op:hover {
+    background-color: var(--operator-hover);
+  }
+
+  .key--equals:hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive tweaks
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 30rem) {
+  .calculator {
+    width: min(100%, 26rem);
+  }
+}
+
+@media (max-height: 700px) {
+  .calculator {
+    width: min(100%, 20rem);
+  }
+
+  .display {
+    min-height: 4.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key,
+  .display__value {
+    transition: none;
+  }
+}
